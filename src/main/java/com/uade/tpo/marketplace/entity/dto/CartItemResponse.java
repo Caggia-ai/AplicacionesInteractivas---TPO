@@ -13,6 +13,7 @@ public class CartItemResponse {
     private int unitPrice;
     private int quantity;
     private int subtotal;
+    private Long imageId;
 
     public static CartItemResponse fromEntity(CartItem item) {
         CartItemResponse dto = new CartItemResponse();
@@ -30,6 +31,11 @@ public class CartItemResponse {
             dto.setUnitPrice(precioActual);
             dto.setQuantity(item.getQuantity());
             dto.setSubtotal(precioActual * item.getQuantity());
+
+            // Primera imagen del producto, para la miniatura del carrito
+            if (p.getImages() != null && !p.getImages().isEmpty()) {
+                dto.setImageId(p.getImages().get(0).getId_image());
+            }
         }
         return dto;
     }
