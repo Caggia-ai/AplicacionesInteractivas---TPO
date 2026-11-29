@@ -51,9 +51,9 @@ public class ProductServiceImpl implements ProductService {
     public Product createProduct(String name, String description, int price, int stock, int discount_percentage, Long id_category, Long id_user) throws ProductDuplicateException {
         Optional<Product> productos = productRepository.findByName(name);
         if (productos.isEmpty()){
-            Category category = categoryRepository.findById(id_category).orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+            Category category = categoryRepository.findById(id_category).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
                 
-            User user = userRepository.findById(id_user).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            User user = userRepository.findById(id_user).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
             
             Product product = new Product(name, description, price, stock, discount_percentage);
             
@@ -115,7 +115,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void disableProduct(Long productId, User currentUser) {
         Product product = productRepository.findById(productId)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
         if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
             && !currentUser.getRole().name().equals("ADMIN")) {
