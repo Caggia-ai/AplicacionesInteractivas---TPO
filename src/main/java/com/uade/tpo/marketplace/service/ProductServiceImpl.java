@@ -19,6 +19,9 @@ import com.uade.tpo.marketplace.repository.ProductRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -64,7 +67,7 @@ public class ProductServiceImpl implements ProductService {
 
     public Product patchProduct(Long id, ProductPatchRequest request, User currentUser) {
         Product product = productRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
         // Verificamos que el usuario logueado sea el dueño del producto (o un ADMIN)
         if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
@@ -73,24 +76,39 @@ public class ProductServiceImpl implements ProductService {
         }
 
         if (request.getName() != null) {
-            product.setName(request.getName());
+            if (request.getName().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del producto no puede estar vacío.");
+            }
+            product.setName(request.getName().trim());
         }
         if (request.getDescription() != null) {
-            product.setDescription(request.getDescription());
+            if (request.getDescription().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La descripción del producto no puede estar vacía.");
+            }
+            product.setDescription(request.getDescription().trim());
         }
         if (request.getPrice() != null) {
+            if (request.getPrice() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio debe ser mayor a 0.");
+            }
             product.setPrice(request.getPrice());
         }
         if (request.getStock() != null) {
+            if (request.getStock() < 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El stock no puede ser negativo.");
+            }
             product.setStock(request.getStock());
         }
         if (request.getDiscount_percentage() != null) {
+            if (request.getDiscount_percentage() < 0 || request.getDiscount_percentage() > 99) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El descuento debe estar entre 0 y 99.");
+            }
             product.setDiscount_percentage(request.getDiscount_percentage());
         }
-
         if (request.getState() != null) {
             product.setState(request.getState());
         }
+
         return productRepository.save(product);
     }
 
