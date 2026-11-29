@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -23,13 +25,13 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public Order createOrderFromCart(Long userId, String paymentMethod, String deliveryMethod) {
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
             
         Cart cart = cartRepository.findByUserId(userId)
-            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito activo"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no tiene carrito activo"));
 
         if (cart.getProductosCarrito() == null || cart.getProductosCarrito().isEmpty()) {
-            throw new RuntimeException("No se puede comprar con el carrito vacío");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se puede comprar con el carrito vacío");
         }
 
         // 1. Filtramos solo los ítems cuyos productos siguen activos (state == true)
@@ -40,14 +42,14 @@ public class OrderServiceImpl implements OrderService {
         // 2. Si todos los productos del carrito fueron eliminados, vaciamos el carrito y frenamos la orden
         if (validItems.isEmpty()) {
             cartItemRepository.deleteAll(cart.getProductosCarrito());
-            throw new RuntimeException("Los productos de tu carrito ya no están disponibles.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los productos de tu carrito ya no están disponibles.");
         }
 
         // 3. Validamos el stock antes de crear la orden
         for (CartItem cartItem : validItems) {
             Product product = cartItem.getProduct();
             if (product.getStock() < cartItem.getQuantity()) {
-                throw new RuntimeException("Sin stock suficiente para el producto: " + product.getName());
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sin stock suficiente para el producto: " + product.getName());
             }
         }
 
