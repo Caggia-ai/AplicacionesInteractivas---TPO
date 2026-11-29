@@ -30,7 +30,7 @@ public class JwtService {
             long expiration) {
         return Jwts
                 .builder()
-                .subject(userDetails.getUsername()) // email del usuario (ver User.getUsername())
+                .subject(userDetails.getUsername()) // username del usuario (ver User.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSecretKey())

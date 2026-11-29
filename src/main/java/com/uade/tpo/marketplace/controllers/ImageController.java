@@ -17,8 +17,6 @@ import java.sql.Blob;
 import java.sql.SQLException;
 import java.util.Base64;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
-
 
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
@@ -29,12 +27,14 @@ public class ImageController {
     private ImageService imageService;
 
     @PostMapping
-    public ResponseEntity<String> addImage(
+    public ResponseEntity<ImageResponse> addImage(
             AddFileRequest request, 
             @AuthenticationPrincipal User currentUser) throws IOException, SQLException {
             
-        imageService.addImageToProduct(request.getProductId(), request.getFile(), currentUser);
-        return ResponseEntity.ok("created");
+        Image savedImage = imageService.addImageToProduct(request.getProductId(), request.getFile(), currentUser);
+        ImageResponse response = new ImageResponse();
+        response.setId(savedImage.getId_image());
+        return ResponseEntity.ok(response);
     }
 
     // método para obtener la imagen codificada en Base64 (viejo)

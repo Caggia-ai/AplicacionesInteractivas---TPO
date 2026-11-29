@@ -1,0 +1,3243 @@
+﻿===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.1</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.uade.tpo</groupId>
+	<artifactId>marketplace</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+		<lombok.version>1.18.32</lombok.version>
+	</properties>
+	<dependencies>
+
+		<dependency>
+			<groupId>mysql</groupId>
+			<artifactId>mysql-connector-java</artifactId>
+			<version>8.0.33</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<!-- Agregado: sin esto no compila nada de UserDetails / SecurityFilterChain / etc. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- Agregado: JJWT, usado por JwtService (Jwts, Claims, Keys) -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Agregado: para poder testear endpoints protegidos con @WithMockUser, etc. -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<version>1.18.32</version> <!-- Fija la versiÃ³n aquÃ­ -->
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+									<version>1.18.32</version>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+									<version>1.18.32</version>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\AdminSeeder.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.uade.tpo.marketplace.service.UserService;
+
+import lombok.RequiredArgsConstructor;
+
+// Esta clase NO decide nada: solo le pasa los valores de configuraciÃ³n
+// al service, que es quien tiene la lÃ³gica de negocio de "crear el admin
+// si hace falta".
+@Configuration
+@RequiredArgsConstructor
+public class AdminSeeder {
+
+    private final UserService userService;
+
+    @Value("${application.security.admin.email:}")
+    private String adminEmail;
+
+    @Value("${application.security.admin.password:}")
+    private String adminPassword;
+
+    @Bean
+    public CommandLineRunner seedAdmin() {
+        return args -> userService.seedAdminIfNotExists(adminEmail, adminPassword);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\ApplicationConfig.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.uade.tpo.marketplace.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Configuration
+@RequiredArgsConstructor
+public class ApplicationConfig {
+    private final UserRepository repository;
+
+    @Bean
+    public UserDetailsService userDetailsService() {
+        return identifier -> repository.findByEmail(identifier)
+                .or(() -> repository.findByUsername(identifier)) // Agregamos bÃºsqueda por username
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+    }
+
+    @Bean
+    public AuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService());
+        authenticationProvider.setPasswordEncoder(passwordEncoder());
+        return authenticationProvider;
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\JwtAuthenticationFilter.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import java.io.IOException;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final UserDetailsService userDetailsService;
+
+    @Override
+    protected void doFilterInternal( HttpServletRequest request, HttpServletResponse response,
+           FilterChain filterChain)
+            throws ServletException, IOException {
+        final String authHeader = request.getHeader("Authorization");
+        // "Bearer " con el espacio: si no, un header tipo "BearerXYZ..." (sin espacio)
+        // pasarÃ­a el chequeo y el substring(7) de abajo cortarÃ­a mal el token.
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        final String jwt = authHeader.substring(7);
+        final String userEmail;
+        try {
+            userEmail = jwtService.extractUsername(jwt);
+        } catch (JwtException e) {
+            // Token vencido, mal formado o con firma invÃ¡lida: seguimos sin autenticar
+            // en vez de romper con un 500. El endpoint terminarÃ¡ devolviendo 401/403.
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+            if (jwtService.isTokenValid(jwt, userDetails)) {
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities());
+                authToken.setDetails(
+                        new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+        }
+
+        filterChain.doFilter(request, response);
+
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\JwtService.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.function.Function;
+
+import javax.crypto.SecretKey;
+import org.springframework.stereotype.Service;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+
+@Service
+public class JwtService {
+    @Value("${application.security.jwt.secretKey}")
+    private String secretKey;
+    @Value("${application.security.jwt.expiration}")
+    private long jwtExpiration;
+
+    public String generateToken(
+            UserDetails userDetails) {
+        return buildToken(userDetails, jwtExpiration);
+    }
+
+    private String buildToken(
+            UserDetails userDetails,
+            long expiration) {
+        return Jwts
+                .builder()
+                .subject(userDetails.getUsername()) // email del usuario (ver User.getUsername())
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .signWith(getSecretKey())
+                .compact();
+    }
+
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        final String username = extractClaim(token, Claims::getSubject);
+        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+    }
+
+    private boolean isTokenExpired(String token) {
+        return extractClaim(token, Claims::getExpiration).before(new Date());
+    }
+
+    public String extractUsername(String token) {
+        return extractClaim(token, Claims::getSubject);
+    }
+
+    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+        final Claims claims = extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
+
+    private Claims extractAllClaims(String token) {
+        return Jwts
+                .parser()
+                .verifyWith(getSecretKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+
+    private SecretKey getSecretKey() {
+        SecretKey secretKeySpec = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+        return secretKeySpec;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\RateLimitFilter.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Proteccion contra exceso de solicitudes (rate limiting) por IP.
+ *
+ * Si una IP hace demasiadas solicitudes en poco tiempo, queda bloqueada
+ * unos segundos y recibe un 429 (Too Many Requests) con el tiempo de espera.
+ * El frontend detecta ese 429 y muestra la pantalla de proteccion.
+ *
+ * Corre ANTES que Spring Security (HIGHEST_PRECEDENCE), asi una IP
+ * bloqueada no llega ni a validar el JWT ni a tocar la base de datos.
+ */
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class RateLimitFilter extends OncePerRequestFilter {
+
+    // Mismo origen que esta permitido en SecurityConfig (CORS)
+    private static final String ORIGEN_FRONTEND = "http://localhost:5173";
+
+    /**
+     * Regla de limite: maximo de solicitudes dentro de una ventana de tiempo,
+     * y cuanto dura el bloqueo si se supera.
+     */
+    private record Regla(String nombre, int maxSolicitudes, long ventanaMs, long bloqueoMs) {}
+
+    // Login y registro: mas estricto (verificar contrasenas es caro y es donde se prueban contrasenas por fuerza bruta)
+    private static final Regla AUTH     = new Regla("auth",     10,  60_000, 30_000);
+    // Imagenes: el catalogo carga muchas a la vez, por eso el limite es mas alto
+    private static final Regla IMAGENES = new Regla("imagenes", 200, 10_000, 15_000);
+    // Resto de la API
+    private static final Regla GENERAL  = new Regla("general",  40,  10_000, 15_000);
+
+    private final Map<String, Cliente> clientes = new ConcurrentHashMap<>();
+
+    private static class Cliente {
+        final Deque<Long> solicitudes = new ArrayDeque<>();
+        long bloqueadoHasta = 0;
+        long ultimaActividad = 0;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+                                    FilterChain chain) throws ServletException, IOException {
+
+        // Las preflight de CORS (OPTIONS) no cuentan
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            chain.doFilter(req, res);
+            return;
+        }
+
+        Regla regla = elegirRegla(req.getRequestURI());
+        String clave = req.getRemoteAddr() + ":" + regla.nombre();
+        long ahora = System.currentTimeMillis();
+
+        long esperaMs = registrarSolicitud(clave, regla, ahora);
+        if (esperaMs == 0) {
+            chain.doFilter(req, res);
+            return;
+        }
+
+        long segundos = (esperaMs + 999) / 1000; // redondeo hacia arriba
+
+        res.setStatus(429);
+        res.setHeader("Retry-After", String.valueOf(segundos));
+        // Como cortamos antes de Spring Security, su filtro de CORS no llega a correr:
+        // agregamos los headers a mano para que el navegador deje leer el 429 al frontend.
+        res.setHeader("Access-Control-Allow-Origin", ORIGEN_FRONTEND);
+        res.setHeader("Access-Control-Allow-Credentials", "true");
+        res.setHeader("Access-Control-Expose-Headers", "Retry-After");
+        res.setContentType("application/json;charset=UTF-8");
+        res.getWriter().write(
+            "{\"error\":\"demasiadas_solicitudes\","
+            + "\"message\":\"Hiciste demasiadas solicitudes en poco tiempo. Espera unos segundos.\","
+            + "\"segundosEspera\":" + segundos + "}"
+        );
+    }
+
+    private Regla elegirRegla(String uri) {
+        if (uri.startsWith("/api/v1/auth")) return AUTH;
+        if (uri.startsWith("/images/view")) return IMAGENES;
+        return GENERAL;
+    }
+
+    /** Devuelve 0 si la solicitud se permite, o los milisegundos que tiene que esperar. */
+    private long registrarSolicitud(String clave, Regla regla, long ahora) {
+        limpiarSiHaceFalta(ahora);
+        Cliente c = clientes.computeIfAbsent(clave, k -> new Cliente());
+
+        synchronized (c) {
+            c.ultimaActividad = ahora;
+
+            if (ahora < c.bloqueadoHasta) {
+                return c.bloqueadoHasta - ahora;
+            }
+
+            // Descartar las solicitudes que ya salieron de la ventana de tiempo
+            while (!c.solicitudes.isEmpty() && ahora - c.solicitudes.peekFirst() > regla.ventanaMs()) {
+                c.solicitudes.pollFirst();
+            }
+
+            if (c.solicitudes.size() >= regla.maxSolicitudes()) {
+                c.bloqueadoHasta = ahora + regla.bloqueoMs();
+                c.solicitudes.clear();
+                return regla.bloqueoMs();
+            }
+
+            c.solicitudes.addLast(ahora);
+            return 0;
+        }
+    }
+
+    /** Evita que el mapa crezca sin limite: borra las IPs que hace rato no hacen nada. */
+    private void limpiarSiHaceFalta(long ahora) {
+        if (clientes.size() > 10_000) {
+            clientes.entrySet().removeIf(e -> ahora - e.getValue().ultimaActividad > 120_000);
+        }
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\config\SecurityConfig.java =====
+package com.uade.tpo.marketplace.controllers.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.Arrays;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.uade.tpo.marketplace.entity.Role;
+
+import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.security.config.Customizer;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+        private final JwtAuthenticationFilter jwtAuthFilter;
+        private final AuthenticationProvider authenticationProvider;
+
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                http
+                                .cors(Customizer.withDefaults())
+                                .csrf(AbstractHttpConfigurer::disable)
+                                .authorizeHttpRequests(req -> req
+                                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                                .requestMatchers("/api/v1/auth/**").permitAll()
+                                                .requestMatchers("/error/**").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/products/**").permitAll() // Para ver productos sin login
+                                                .requestMatchers("/images/view/**").permitAll() // Para ver imÃ¡genes sin login
+                                                .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/categories/**").hasAuthority(Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.PATCH, "/categories/**").hasAuthority(Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.DELETE, "/categories/**").hasAuthority(Role.ADMIN.name())   
+                                                                                             // Vendedores y admins pueden gestionar productos
+                                                .requestMatchers(HttpMethod.POST, "/products").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.PATCH, "/products/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.PUT, "/products/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+                                                // Cualquier otra peticiÃ³n requiere estar logueado (incluye carritos y compras)
+                                                .anyRequest().authenticated()
+                                        )
+                                .exceptionHandling(ex -> ex
+                                .authenticationEntryPoint((request, response, authException) -> {
+                                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                        response.setContentType("application/json;charset=UTF-8");
+                                        response.getWriter().write("{\"message\":\"Tu sesiÃ³n expirÃ³ o no iniciaste sesiÃ³n. VolvÃ© a ingresar.\"}");
+                                        })
+                                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                        response.setContentType("application/json;charset=UTF-8");
+                                        response.getWriter().write("{\"message\":\"No tenÃ©s permisos para realizar esta acciÃ³n.\"}");
+                                        })
+                                )
+                                .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
+                                .authenticationProvider(authenticationProvider)
+                                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+                return http.build();
+        }
+
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
+                // AcÃ¡ ponemos el puerto exacto donde corre tu frontend (Vite)
+                configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
+                configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+                configuration.setAllowCredentials(true);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                // Aplica esta configuraciÃ³n a todos los endpoints del backend
+                source.registerCorsConfiguration("/**", configuration);
+                return source;
+        }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\AuthController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.AuthenticationException;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationRequest;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationResponse;
+import com.uade.tpo.marketplace.entity.dto.auth.RegisterRequest;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+import com.uade.tpo.marketplace.service.AuthenticationService;
+
+// Antes no existÃ­a ningÃºn controller para /api/v1/auth/**: SecurityConfig lo dejaba
+// pasar libre (permitAll) pero no habÃ­a forma real de registrarse ni loguearse,
+// asÃ­ que ningÃºn otro endpoint (todos exigen JWT) era alcanzable.
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthController {
+
+    @Autowired
+    private AuthenticationService authenticationService;
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthenticationResponse> register(@RequestBody RegisterRequest request)
+            throws UserDuplicateException {
+        return ResponseEntity.ok(authenticationService.register(request));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody AuthenticationRequest request) {
+        try {
+            return ResponseEntity.ok(authenticationService.authenticate(request));
+        } catch (AuthenticationException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Email, usuario o contraseÃ±a incorrectos."));
+        }
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\CartController.java =====
+package com.uade.tpo.marketplace.controllers;
+ 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+ 
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.CartResponse;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
+import com.uade.tpo.marketplace.service.CartService;
+ 
+@RestController
+@RequestMapping("carts")
+public class CartController {
+    @Autowired private CartService cartService;
+ 
+    @GetMapping // Ruta limpia: GET /carts
+    public ResponseEntity<CartResponse> getCart(@AuthenticationPrincipal User currentUser) {
+        // Le pasamos su propio ID como objetivo, el servicio validarÃ¡ internamente
+        Cart cart = cartService.getCartByUserId(currentUser.getId_user(), currentUser);
+        return ResponseEntity.ok(CartResponse.fromEntity(cart));
+    }
+ 
+    @DeleteMapping("/clear") // Ruta limpia: DELETE /carts/clear
+    public ResponseEntity<MessageResponse> clearCart(@AuthenticationPrincipal User currentUser) {
+        cartService.clearCart(currentUser.getId_user(), currentUser);
+        return ResponseEntity.ok(new MessageResponse("Carrito vaciado correctamente."));
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\CartItemController.java =====
+package com.uade.tpo.marketplace.controllers;
+ 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+ 
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.CartItem;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.CartItemRequest;
+import com.uade.tpo.marketplace.entity.dto.CartResponse;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
+import com.uade.tpo.marketplace.service.CartItemService;
+ 
+import java.util.Optional;
+ 
+@RestController
+@RequestMapping("cartItems")
+public class CartItemController {
+    @Autowired private CartItemService cartItemService;
+    
+    @PostMapping
+    public ResponseEntity<CartResponse> addItem( // 1. Cambiamos Cart por CartResponse
+            @RequestBody CartItemRequest request,
+            @AuthenticationPrincipal User currentUser) {
+            
+        Cart updatedCart = cartItemService.addItemToCart(
+            currentUser.getId_user(), 
+            request.getProductId(), 
+            request.getQuantity(), 
+            currentUser
+        );
+        
+        // 2. Mapeamos la entidad al DTO antes de devolverla
+        return ResponseEntity.ok(CartResponse.fromEntity(updatedCart)); 
+}
+ 
+    @DeleteMapping("/product/one/{productId}") // Ruta limpia: DELETE /cartItems/product/one/{productId}
+    public ResponseEntity<MessageResponse> removeOneItem(
+            @PathVariable Long productId,
+            @AuthenticationPrincipal User currentUser) {
+            
+        Optional<CartItem> result = cartItemService.removeItemFromCart(currentUser.getId_user(), productId, currentUser);
+ 
+        // Mensaje distinto segÃºn si quedÃ³ con unidades restantes o se eliminÃ³ del todo,
+        // en vez de devolver 204/un nÃºmero sin contexto.
+        String message = result
+                .map(item -> "Se descontÃ³ una unidad. Quedan " + item.getQuantity() + " en el carrito.")
+                .orElse("Se eliminÃ³ el producto del carrito (no quedaban mÃ¡s unidades).");
+ 
+        return ResponseEntity.ok(new MessageResponse(message));
+    }
+ 
+    // Eliminar producto del carrito por completo
+    @DeleteMapping("/product/{productId}")
+    public ResponseEntity<MessageResponse> removeProductEntirely(
+            @PathVariable Long productId,
+            @AuthenticationPrincipal User currentUser) {
+            
+        cartItemService.removeProductEntirely(currentUser.getId_user(), productId, currentUser);
+        return ResponseEntity.ok(new MessageResponse("Producto eliminado del carrito."));
+    }
+ 
+    // Setear cantidad exacta de un producto en el carrito
+    @PutMapping("/product/{productId}")
+    public ResponseEntity<MessageResponse> setItemQuantity(
+            @PathVariable Long productId,
+            @RequestParam int quantity,
+            @AuthenticationPrincipal User currentUser) {
+            
+        cartItemService.setItemQuantity(currentUser.getId_user(), productId, quantity, currentUser);
+        return ResponseEntity.ok(new MessageResponse("Cantidad del producto actualizada a " + quantity + "."));
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\CategoriesController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.uade.tpo.marketplace.entity.Category;
+import com.uade.tpo.marketplace.entity.dto.CategoryRequest;
+import com.uade.tpo.marketplace.entity.dto.CategoryResponse;
+import com.uade.tpo.marketplace.exceptions.CategoryDuplicateException;
+import com.uade.tpo.marketplace.service.CategoryService;
+
+import java.net.URI;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("categories")
+public class CategoriesController {
+
+    @Autowired
+    private CategoryService categoryService;
+
+    @GetMapping
+    public ResponseEntity<Page<CategoryResponse>> getCategories(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        
+        PageRequest pageRequest = (page == null || size == null) 
+            ? PageRequest.of(0, Integer.MAX_VALUE) 
+            : PageRequest.of(page, size);
+            
+        Page<CategoryResponse> categoryPage = categoryService.getCategories(pageRequest)
+                                                             .map(CategoryResponse::fromEntity);
+        return ResponseEntity.ok(categoryPage);
+    }
+
+    @GetMapping("/{categoryId}")
+    public ResponseEntity<CategoryResponse> getCategoryById(@PathVariable Long categoryId) {
+        Optional<Category> result = categoryService.getCategoryById(categoryId);
+        return result.map(category -> ResponseEntity.ok(CategoryResponse.fromEntity(category)))
+                     .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Object> createCategory(@RequestBody CategoryRequest categoryRequest)
+            throws CategoryDuplicateException {
+        Category result = categoryService.createCategory(categoryRequest.getDescription());
+        return ResponseEntity.created(URI.create("/categories/" + result.getId())).body(result);
+    }
+
+    @PatchMapping("/{categoryId}")
+    public ResponseEntity<CategoryResponse> updateCategory(
+            @PathVariable Long categoryId, 
+            @RequestBody CategoryRequest categoryRequest) throws CategoryDuplicateException {
+        
+        Category result = categoryService.updateCategory(categoryId, categoryRequest.getDescription());
+        return ResponseEntity.ok(CategoryResponse.fromEntity(result));
+    }
+
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long categoryId) {
+        categoryService.deleteCategory(categoryId);
+        return ResponseEntity.noContent().build();
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\ImageController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType; // IMPORTANTE
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
+import com.uade.tpo.marketplace.entity.Image;
+import com.uade.tpo.marketplace.entity.dto.AddFileRequest;
+import com.uade.tpo.marketplace.entity.dto.ImageResponse;
+import com.uade.tpo.marketplace.service.ImageService;
+import com.uade.tpo.marketplace.entity.User;
+
+import java.io.IOException;
+import java.sql.Blob;
+import java.sql.SQLException;
+import java.util.Base64;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("images")
+public class ImageController {
+
+    @Autowired
+    private ImageService imageService;
+
+    @PostMapping
+    public ResponseEntity<String> addImage(
+            AddFileRequest request, 
+            @AuthenticationPrincipal User currentUser) throws IOException, SQLException {
+            
+        imageService.addImageToProduct(request.getProductId(), request.getFile(), currentUser);
+        return ResponseEntity.ok("created");
+    }
+
+    // mÃ©todo para obtener la imagen codificada en Base64 (viejo)
+    @GetMapping
+    public ResponseEntity<ImageResponse> displayImage(@RequestParam("id") Long id) throws IOException, SQLException {
+        Image image = imageService.viewById(id);
+        String encodedString = Base64.getEncoder()
+                .encodeToString(image.getImage().getBytes(1, (int) image.getImage().length()));
+
+        ImageResponse response = new ImageResponse();
+        response.setId(id);
+        response.setFile(encodedString);
+        return ResponseEntity.ok().body(response);
+    }
+
+    // Devuelve el archivo crudo para poder usarlo en <img src="URL">
+    @GetMapping("/view/{id}")
+    public ResponseEntity<byte[]> viewImageNatively(@PathVariable Long id) throws SQLException {
+        Image image = imageService.viewById(id);
+        Blob blob = image.getImage();
+        
+        // Convertimos el Blob de la BD a un array de bytes
+        byte[] imageBytes = blob.getBytes(1, (int) blob.length());
+        
+        
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG) // Le dice al navegador que es una imagen real
+                .body(imageBytes);
+    }
+
+    @DeleteMapping
+    public ResponseEntity<String> deleteImage(
+            @RequestParam("id") Long id,
+            @AuthenticationPrincipal User currentUser) {
+            
+        imageService.deleteImage(id, currentUser);
+        return ResponseEntity.ok("Imagen eliminada correctamente");
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\OrderController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import com.uade.tpo.marketplace.entity.Order;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.OrderRequest;
+import com.uade.tpo.marketplace.entity.dto.OrderResponse;
+import com.uade.tpo.marketplace.service.OrderService;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("orders")
+public class OrderController {
+
+    @Autowired
+    private OrderService orderService;
+
+    // Eliminamos el /user/{userId} de la ruta
+    @PostMapping("/checkout")
+    public ResponseEntity<OrderResponse> checkout(
+            @AuthenticationPrincipal User user, 
+            @RequestBody OrderRequest request) {
+        
+        Order order = orderService.createOrderFromCart(
+            user.getId_user(), 
+            request.getPaymentMethod(), 
+            request.getDeliveryMethod()
+        );
+        // Devolvemos el DTO
+        return ResponseEntity.ok(OrderResponse.fromEntity(order)); 
+    }
+
+    // Al usar GET /orders, trae automÃ¡ticamente el historial de quien hace la peticiÃ³n
+    @GetMapping
+    public ResponseEntity<List<OrderResponse>> getMyOrders(
+            @AuthenticationPrincipal User user) {
+        
+        List<Order> orders = orderService.getOrdersByUserId(user.getId_user());
+        if (orders.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        
+        List<OrderResponse> responseList = orders.stream()
+                                                 .map(OrderResponse::fromEntity)
+                                                 .toList();
+                                                 
+        return ResponseEntity.ok(responseList);
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrderById(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal User user) {
+        
+        Optional<Order> orderOpt = orderService.getOrderById(orderId);
+        
+        if (orderOpt.isPresent()) {
+            Order order = orderOpt.get();
+            
+            // Verificamos que la orden pertenezca a quien la pide (o que sea ADMIN)
+            if (!order.getUser().getId_user().equals(user.getId_user()) 
+                && !user.getRole().name().equals("ADMIN")) {
+                return ResponseEntity.status(403).build(); // 403 Forbidden
+            }
+            
+            return ResponseEntity.ok(OrderResponse.fromEntity(order));
+        }
+        
+        return ResponseEntity.notFound().build();
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\OrderItemController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import com.uade.tpo.marketplace.entity.Order;
+import com.uade.tpo.marketplace.entity.OrderItem;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.OrderItemResponse;
+import com.uade.tpo.marketplace.service.OrderItemService;
+import com.uade.tpo.marketplace.service.OrderService;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("orderItems")
+public class OrderItemController {
+
+    @Autowired private OrderItemService orderItemService;
+    @Autowired private OrderService orderService; // Necesario para validar la orden
+
+    @GetMapping("/order/{orderId}")
+    public ResponseEntity<List<OrderItemResponse>> getItemsByOrderId(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal User user) { 
+        
+        Optional<Order> orderOpt = orderService.getOrderById(orderId);
+        if (orderOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        // ValidaciÃ³n de propiedad
+        if (!orderOpt.get().getUser().getId_user().equals(user.getId_user()) 
+            && !user.getRole().name().equals("ADMIN")) {
+            return ResponseEntity.status(403).build();
+        }
+
+        List<OrderItem> items = orderItemService.getItemsByOrderId(orderId);
+        if (items.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        
+        List<OrderItemResponse> responseList = items.stream()
+                                                    .map(OrderItemResponse::fromEntity)
+                                                    .toList();
+        return ResponseEntity.ok(responseList);
+    }
+
+    @GetMapping("/{itemId}")
+    public ResponseEntity<OrderItemResponse> getItemById(
+            @PathVariable Long itemId,
+            @AuthenticationPrincipal User user) { 
+        
+        Optional<OrderItem> itemOpt = orderItemService.getItemById(itemId);
+        
+        if (itemOpt.isPresent()) {
+            OrderItem item = itemOpt.get();
+            // Verificamos si la orden a la que pertenece el Ã­tem es del usuario logueado
+            if (!item.getOrder().getUser().getId_user().equals(user.getId_user()) 
+                && !user.getRole().name().equals("ADMIN")) {
+                return ResponseEntity.status(403).build();
+            }
+            return ResponseEntity.ok(OrderItemResponse.fromEntity(item));
+        }
+        return ResponseEntity.notFound().build();
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\ProductsController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
+import com.uade.tpo.marketplace.entity.dto.ProductPatchRequest;
+import com.uade.tpo.marketplace.entity.dto.ProductRequest;
+import com.uade.tpo.marketplace.entity.dto.ProductResponse;
+import com.uade.tpo.marketplace.exceptions.ProductDuplicateException;
+import com.uade.tpo.marketplace.service.ProductService;
+
+import java.net.URI;
+import java.util.Optional;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.CrossOrigin; 
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("products")
+public class ProductsController {
+
+    @Autowired
+    private ProductService productService;
+
+    @GetMapping
+    public ResponseEntity<Page<ProductResponse>> getProducts(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minPrice,
+            @RequestParam(required = false) Integer maxPrice,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        
+        PageRequest pageRequest = (page == null || size == null) 
+            ? PageRequest.of(0, Integer.MAX_VALUE) 
+            : PageRequest.of(page, size);
+            
+        // Pasamos todos los filtros al servicio
+        Page<ProductResponse> productPage = productService.getProducts(categoryId, minPrice, maxPrice, keyword, pageRequest)
+                                                          .map(ProductResponse::fromEntity);
+        return ResponseEntity.ok(productPage);
+    }
+
+    @GetMapping("/{productId}")
+    public ResponseEntity<?> getProductById(@PathVariable Long productId) {
+        Optional<Product> result = productService.getProductById(productId);
+
+        if (result.isPresent()) {
+            return ResponseEntity.ok(ProductResponse.fromEntity(result.get()));
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new MessageResponse("No encontramos la figura que buscÃ¡s."));
+    }
+
+    @PostMapping
+    public ResponseEntity<ProductResponse> createProduct(
+            @RequestBody ProductRequest productRequest,
+            @AuthenticationPrincipal User user) throws ProductDuplicateException {
+        
+        // Pasamos user.getId_user() directamente desde el token
+        Product result = productService.createProduct(
+            productRequest.getName(),
+            productRequest.getDescription(), 
+            productRequest.getPrice(), 
+            productRequest.getStock(), 
+            productRequest.getDiscount_percentage(), 
+            productRequest.getId_category(), 
+            user.getId_user() 
+        );
+        return ResponseEntity.created(URI.create("/products/" + result.getId_product()))
+                              .body(ProductResponse.fromEntity(result));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<ProductResponse> patchProduct(
+            @PathVariable Long id, 
+            @RequestBody ProductPatchRequest request,
+            @AuthenticationPrincipal User user) { // Inyectamos el creador/editor
+        
+        return ResponseEntity.ok(ProductResponse.fromEntity(productService.patchProduct(id, request, user)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> disableProduct(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User currentUser) {
+            
+        // El controlador delega ciegamente. Si no es el dueÃ±o, el servicio lanza 403 Forbidden.
+        productService.disableProduct(id, currentUser);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/seller")
+    public ResponseEntity<java.util.List<ProductResponse>> getSellerProducts(
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        java.util.List<ProductResponse> list = productService.getSellerProducts(currentUser)
+                .stream()
+                .map(ProductResponse::fromEntity)
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\controllers\UserController.java =====
+package com.uade.tpo.marketplace.controllers;
+
+import java.net.URI;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.UserResponse;
+import com.uade.tpo.marketplace.entity.dto.UserPatchRequest;
+import com.uade.tpo.marketplace.entity.dto.UserPatchResponse;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+import com.uade.tpo.marketplace.service.UserService;
+import com.uade.tpo.marketplace.controllers.config.JwtService;
+import org.springframework.web.bind.annotation.CrossOrigin;
+
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("users")
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @GetMapping
+    public ResponseEntity<Page<UserResponse>> getUsers(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        
+        PageRequest pageRequest = (page == null || size == null) 
+            ? PageRequest.of(0, Integer.MAX_VALUE) 
+            : PageRequest.of(page, size);
+            
+        Page<UserResponse> userPage = userService.getUsers(pageRequest)
+                                                 .map(UserResponse::fromEntity);
+        return ResponseEntity.ok(userPage);
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long userId) {
+        Optional<User> result = userService.getUserById(userId);
+        
+        return result.map(user -> ResponseEntity.ok(UserResponse.fromEntity(user)))
+                     .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @PatchMapping("/{userId}") // Mantenemos el ID para permitir el trabajo del ADMIN
+    public ResponseEntity<UserPatchResponse> patchUser(
+            @PathVariable Long userId, 
+            @RequestBody UserPatchRequest request,
+            @AuthenticationPrincipal User currentUser) throws UserDuplicateException {
+        
+        // El controlador ignora la lÃ³gica de seguridad y delega ciegamente.
+        // Si el currentUser intenta editar un userId distinto y no es ADMIN,
+        // el servicio lanzarÃ¡ el AccessDeniedException.
+        User result = userService.patchUser(userId, request, currentUser);
+        // Generamos un token nuevo con los datos actualizados ya que, si el patch
+        // cambiÃ³ el email (el "subject" del JWT), el token viejo del cliente
+        // quedarÃ­a invÃ¡lido/desincronizado si no le damos uno nuevo en este punto.
+        String newToken = jwtService.generateToken(result);
+        return ResponseEntity.ok(new UserPatchResponse(UserResponse.fromEntity(result), newToken));
+    }
+}
+
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\auth\AuthenticationRequest.java =====
+package com.uade.tpo.marketplace.entity.dto.auth;
+
+import lombok.Data;
+
+@Data
+public class AuthenticationRequest {
+    private String email;
+    private String password;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\auth\AuthenticationResponse.java =====
+package com.uade.tpo.marketplace.entity.dto.auth;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class AuthenticationResponse {
+    private String accessToken;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\auth\RegisterRequest.java =====
+package com.uade.tpo.marketplace.entity.dto.auth;
+
+import lombok.Data;
+
+@Data
+public class RegisterRequest {
+    private String username;
+    private String name;
+    private String surname;
+    private String email;
+    private String password;
+    // Opcional: si no se manda, AuthenticationService lo completa con "BUYER".
+    private String role;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\AddFileRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
+
+@Data
+public class AddFileRequest {
+  private String name;
+  private MultipartFile file;
+  private Long productId;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\CartItemRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class CartItemRequest {
+    private Long productId;
+    private int quantity;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\CartItemResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.CartItem;
+import com.uade.tpo.marketplace.entity.Product;
+
+import lombok.Data;
+
+@Data
+public class CartItemResponse {
+    private Long id;
+    private Long productId;
+    private String productName;
+    private int unitPrice;
+    private int quantity;
+    private int subtotal;
+    private Long imageId;
+
+    public static CartItemResponse fromEntity(CartItem item) {
+        CartItemResponse dto = new CartItemResponse();
+        dto.setId(item.getId_cart_item());
+        
+        if (item.getProduct() != null) {
+            Product p = item.getProduct();
+            dto.setProductId(p.getId_product());
+            dto.setProductName(p.getName());
+            
+            // Calculamos el precio actual con descuento en el momento
+            int descuento = (p.getPrice() * p.getDiscount_percentage()) / 100;
+            int precioActual = p.getPrice() - descuento;
+            
+            dto.setUnitPrice(precioActual);
+            dto.setQuantity(item.getQuantity());
+            dto.setSubtotal(precioActual * item.getQuantity());
+
+            // Primera imagen del producto, para la miniatura del carrito
+            if (p.getImages() != null && !p.getImages().isEmpty()) {
+                dto.setImageId(p.getImages().get(0).getId_image());
+            }
+        }
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\CartResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.CartItem;
+
+import lombok.Data;
+import java.util.List;
+import java.util.ArrayList;
+
+@Data
+public class CartResponse {
+    private Long id;
+    private int total;
+    private boolean state;
+    private List<CartItemResponse> items;
+
+    public static CartResponse fromEntity(Cart cart) {
+        CartResponse dto = new CartResponse();
+        dto.setId(cart.getId_cart());
+        dto.setState(cart.isState());
+        
+        int totalCalculado = 0;
+        List<CartItemResponse> itemsDto = new ArrayList<>();
+        
+        if (cart.getProductosCarrito() != null) {
+            // Recorremos las ENTIDADES originales (CartItem), que tienen getProduct()
+            for (CartItem item : cart.getProductosCarrito()) {
+                
+                // Filtramos: solo procesamos si el producto sigue activo
+                if (item.getProduct().isState()) {
+                    CartItemResponse dtoItem = CartItemResponse.fromEntity(item);
+                    itemsDto.add(dtoItem);
+                    totalCalculado += dtoItem.getSubtotal();
+                }
+            }
+        }
+        
+        dto.setItems(itemsDto);
+        dto.setTotal(totalCalculado); 
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\CategoryRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class CategoryRequest {
+    private String description;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\CategoryResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.Category;
+import lombok.Data;
+
+@Data
+public class CategoryResponse {
+    private Long id;
+    private String description;
+
+    public static CategoryResponse fromEntity(Category category) {
+        CategoryResponse dto = new CategoryResponse();
+        dto.setId(category.getId());
+        dto.setDescription(category.getDescription());
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\ImageResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class ImageResponse {
+  private Long id;
+  private String file;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\MessageResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+ 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class MessageResponse {
+    private String message;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\OrderItemResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.OrderItem;
+import lombok.Data;
+
+@Data
+public class OrderItemResponse {
+    private Long id; // RecordÃ¡ que lo pasaste a Long
+    private String productName;
+    private int unitPrice;
+    private int quantity;
+    private int subtotal;
+
+    public static OrderItemResponse fromEntity(OrderItem item) {
+        OrderItemResponse dto = new OrderItemResponse();
+        dto.setId(item.getId_order_item()); // Si usaste getId_order_item() en lombok
+        
+        if (item.getProduct() != null) {
+            dto.setProductName(item.getProduct().getName());
+        }
+        
+        dto.setUnitPrice(item.getUnit_price());
+        dto.setQuantity(item.getQuantity());
+        dto.setSubtotal(item.getUnit_price() * item.getQuantity());
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\OrderRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class OrderRequest {
+    private String paymentMethod;
+    private String deliveryMethod;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\OrderResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.Order;
+import java.time.LocalDate;
+import lombok.Data;
+
+@Data
+public class OrderResponse {
+    private Long id;
+    private String paymentMethod;
+    private String deliveryMethod;
+    private LocalDate date;
+    private int total;
+    private String buyerUsername;
+
+    public static OrderResponse fromEntity(Order order) {
+        OrderResponse dto = new OrderResponse();
+        dto.setId(order.getId_order());
+        dto.setPaymentMethod(order.getPayment_method());
+        dto.setDeliveryMethod(order.getDelivery_method());
+        dto.setDate(order.getDate());
+        dto.setTotal(order.getTotal());
+        
+        if (order.getUser() != null) {
+            dto.setBuyerUsername(order.getUser().getUsername());
+        }
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\ProductPatchRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+import lombok.Data;
+
+@Data
+public class ProductPatchRequest {
+    private String name;
+    private String description;
+    private Integer price; // Usamos Integer en vez de int para permitir nulls
+    private Integer stock;
+    private Integer discount_percentage;
+    private Boolean state;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\ProductRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class ProductRequest {
+    private String name;
+    private String description;
+    private int price;
+    private int stock;
+    private int discount_percentage;
+    private Long id_category;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\ProductResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.uade.tpo.marketplace.entity.Product;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.uade.tpo.marketplace.entity.Image; 
+import lombok.Data;
+import java.util.List;
+import java.util.ArrayList;
+
+@Data
+@JsonPropertyOrder({
+    "name",
+    "categoryName",
+    "price",
+    "discountPercentage",
+    "finalPrice",
+    "stock",
+    "description",
+    "sellerUsername",
+    "id",
+    "imageIds"
+})
+public class ProductResponse {
+    private Long id;
+    private String name;
+    private String description;
+    private int price;
+    private int finalPrice; 
+    private int stock;
+    private int discountPercentage;
+    private String categoryName;
+    private String sellerUsername;
+    private List<Long> imageIds;
+    private boolean state;
+
+    public static ProductResponse fromEntity(Product product) {
+        ProductResponse dto = new ProductResponse();
+        dto.setId(product.getId_product());
+        dto.setName(product.getName());
+        dto.setDescription(product.getDescription());
+        dto.setPrice(product.getPrice());
+        dto.setStock(product.getStock());
+        dto.setDiscountPercentage(product.getDiscount_percentage());
+        dto.setState(product.isState());
+        
+        int descuentoApli = (product.getPrice() * product.getDiscount_percentage()) / 100;
+        dto.setFinalPrice(product.getPrice() - descuentoApli);
+        
+        if (product.getCategory() != null) {
+            dto.setCategoryName(product.getCategory().getDescription());
+        }
+        if (product.getUser() != null) {
+            dto.setSellerUsername(product.getUser().getUsername());
+        }
+        
+        // --- MAPEAMOS LAS IMÃGENES ---
+        if (product.getImages() != null && !product.getImages().isEmpty()) {
+            dto.setImageIds(product.getImages().stream()
+                                   .map(Image::getId_image)
+                                   .toList());
+        } else {
+            dto.setImageIds(new ArrayList<>());
+        }
+        
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\UserPatchRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+import lombok.Data;
+
+@Data
+public class UserPatchRequest{
+  private String username;
+  private String name; 
+  private String surname;
+  private String email;
+  private String currentPassword;
+  private String password;
+  private String role;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\UserPatchResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+ 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class UserPatchResponse {
+    private UserResponse user;
+    private String accessToken;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\UserRequest.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import lombok.Data;
+
+@Data
+public class UserRequest {
+    private String username;
+    private String name;
+    private String surname;
+    private String email;
+    private String password;
+    private String role;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\dto\UserResponse.java =====
+package com.uade.tpo.marketplace.entity.dto;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.uade.tpo.marketplace.entity.User;
+import lombok.Data;
+
+@Data
+@JsonPropertyOrder({
+    "id",
+    "username",
+    "name",
+    "surname",
+    "email",
+    "role"
+})
+public class UserResponse {
+    private Long id;
+    private String username;
+    private String name;
+    private String surname;
+    private String email;
+    private String role;
+
+    // MÃ©todo estÃ¡tico para convertir Entidad -> DTO
+    public static UserResponse fromEntity(User user) {
+        UserResponse dto = new UserResponse();
+        dto.setId(user.getId_user());
+        dto.setUsername(user.getUsername());
+        dto.setName(user.getName());
+        dto.setSurname(user.getSurname());
+        dto.setEmail(user.getEmail());
+        dto.setRole(user.getRole().name());
+        return dto;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Cart.java =====
+package com.uade.tpo.marketplace.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class Cart {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_cart;
+
+    @OneToOne
+    @JoinColumn(name = "id_user", nullable = false)
+    private User user;
+
+    //@Column
+    //private int total;
+    @Column
+    private String expiration;
+    @Column
+    private boolean state;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "cart")
+    private java.util.List<CartItem> productosCarrito;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\CartItem.java =====
+package com.uade.tpo.marketplace.entity;
+
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.GenerationType;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class CartItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_cart_item;
+
+    //@Column
+    //private int unit_price;
+    @Column
+    private int quantity;
+
+    @ManyToOne
+    @JoinColumn(name = "id_cart", nullable = false)
+    private Cart cart;
+    @ManyToOne
+    @JoinColumn(name = "id_product", nullable = false)
+    private Product product;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Category.java =====
+package com.uade.tpo.marketplace.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class Category {
+
+    public Category(String description) {
+        this.description = description;
+    }
+    public Category() {}
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
+    private String description;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "category")
+    private java.util.List<Product> products;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Image.java =====
+package com.uade.tpo.marketplace.entity;
+
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import java.sql.Blob;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class Image {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_image;
+
+    @Lob
+    private Blob image;
+
+    @ManyToOne
+    @JoinColumn(name = "id_product", nullable = false)
+    private Product product;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Order.java =====
+package com.uade.tpo.marketplace.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_order;
+    
+    @Column
+    private String payment_method;
+    @Column
+    private LocalDate date;
+    @Column
+    private int total;
+    @Column
+    private String delivery_method;
+    @Column
+    private String shipping_time;
+    @Column
+    private String origin;
+
+    @ManyToOne
+    @JoinColumn(name = "id_user", nullable = false)
+    private User user;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "order")
+    private List<OrderItem> orderItems;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\OrderItem.java =====
+package com.uade.tpo.marketplace.entity;
+
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class OrderItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_order_item;
+    
+
+    @Column
+    private int unit_price;
+    @Column
+    private int quantity;
+
+    @ManyToOne
+    @JoinColumn(name = "id_order", nullable = false)
+    private Order order;
+
+    @ManyToOne
+    @JoinColumn(name = "id_product", nullable = false)
+    private Product product;
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Product.java =====
+package com.uade.tpo.marketplace.entity;
+
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.JoinColumn;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class Product {
+
+    public Product(String name, String description, int price, int stock, int discount_percentage){
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.stock = stock;
+        this.discount_percentage = discount_percentage;
+        this.state = true;
+    }
+    public Product(){}
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_product;
+    
+    @Column
+    private String name;
+    @Column
+    private String description;
+    @Column
+    private int price;
+    @Column
+    private int stock;
+    @Column
+    private int discount_percentage;
+    @Column
+    private boolean state;
+
+    // @OneToMany(mappedBy = "producto")
+    // private List<DetalleCompra> detalleCompras;
+    
+    @JsonIgnore
+    @OneToMany(mappedBy = "product")
+    private List<Image> images;
+    @JsonIgnore
+    @OneToMany(mappedBy = "product")
+    private List<CartItem> cartItems;
+
+    @ManyToOne
+    @JoinColumn(name = "id_category", nullable = false)
+    private Category category;
+    @ManyToOne
+    @JoinColumn(name = "id_user", nullable = false)
+    private User user;
+
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\Role.java =====
+package com.uade.tpo.marketplace.entity;
+
+public enum Role {
+    BUYER,
+    SELLER,
+    ADMIN
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\entity\User.java =====
+package com.uade.tpo.marketplace.entity;
+
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+public class User implements UserDetails {
+
+    public User(String username, String name, String surname, String email, String password, Role role) {
+        this.username = username;
+        this.name = name;
+        this.surname = surname;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.state = true;
+    }
+
+    public User() {}
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_user;
+    @Column(unique = true)
+    private String username;
+    @Column
+    private String name;
+    @Column
+    private String surname;
+    @Column
+    private String email;
+    @JsonIgnore
+    @Column
+    private String password;
+    @Enumerated(EnumType.STRING)
+    @Column
+    private Role role;
+    @Column
+    private boolean state;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "user")
+    private List<Order> orders;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "user")
+    private List<Product> products;
+
+    @JsonIgnore
+    @OneToOne(mappedBy = "user")
+    private Cart cart;
+
+    // ---- MÃ©todos que pide UserDetails (Spring Security) ----
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(role.name()));
+    }
+
+    
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return state;
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\exceptions\CategoryDuplicateException.java =====
+package com.uade.tpo.marketplace.exceptions;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(code = HttpStatus.BAD_REQUEST, reason = "La categoria que se intenta agregar esta duplicada")
+public class CategoryDuplicateException extends Exception {
+
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\exceptions\InvalidRoleException.java =====
+package com.uade.tpo.marketplace.exceptions;
+ 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+ 
+@ResponseStatus(code = HttpStatus.BAD_REQUEST, reason = "El rol enviado no es vÃ¡lido. Roles permitidos: BUYER y SELLER")
+public class InvalidRoleException extends RuntimeException {
+ 
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\exceptions\OrderDuplicateException.java =====
+package com.uade.tpo.marketplace.exceptions;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(code = HttpStatus.BAD_REQUEST, reason = "La compra que se intenta agregar esta duplicada")
+public class OrderDuplicateException extends Exception {
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\exceptions\ProductDuplicateException.java =====
+package com.uade.tpo.marketplace.exceptions;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(code = HttpStatus.BAD_REQUEST, reason = "El producto que se intenta agregar esta duplicado")
+public class ProductDuplicateException extends Exception {
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\exceptions\UserDuplicateException.java =====
+package com.uade.tpo.marketplace.exceptions;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(code = HttpStatus.BAD_REQUEST, reason = "El usuario que se intenta agregar esta duplicado")
+public class UserDuplicateException extends Exception {
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\CartItemRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import com.uade.tpo.marketplace.entity.CartItem;
+
+public interface CartItemRepository extends JpaRepository<CartItem, Long> {
+    
+    @Query("SELECT ci FROM CartItem ci WHERE ci.cart.id_cart = ?1 AND ci.product.id_product = ?2")
+    Optional<CartItem> findByCartIdAndProductId(Long cartId, Long productId);
+    
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\CartRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import com.uade.tpo.marketplace.entity.Cart;
+
+public interface CartRepository extends JpaRepository<Cart, Long> {
+    @Query("SELECT c FROM Cart c WHERE c.user.id_user = ?1")
+    Optional<Cart> findByUserId(Long userId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\CategoryRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+//import org.springframework.stereotype.Repository;
+
+import com.uade.tpo.marketplace.entity.Category;
+
+//@Repository
+public interface CategoryRepository extends JpaRepository<Category, Long> {
+
+    @Query(value = "select c from Category c where c.description = ?1")
+    Optional<Category> findByDescription(String description);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\ImageRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.uade.tpo.marketplace.entity.Image;
+
+public interface ImageRepository extends JpaRepository<Image, Long> {
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\OrderItemRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import com.uade.tpo.marketplace.entity.OrderItem;
+import java.util.List;
+
+public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+    
+    // Consulta para traer todos los items pertenecientes a una orden especÃ­fica
+    @Query("SELECT oi FROM OrderItem oi WHERE oi.order.id_order = ?1")
+    List<OrderItem> findByOrderId(Long orderId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\OrderRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import com.uade.tpo.marketplace.entity.Order;
+import java.util.List;
+
+public interface OrderRepository extends JpaRepository<Order, Long> {
+    
+    @Query("SELECT o FROM Order o WHERE o.user.id_user = ?1")
+    List<Order> findByUserId(Long userId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\ProductRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param; // IMPORTANTE AGREGAR ESTO
+
+import com.uade.tpo.marketplace.entity.Product;
+import java.util.List; // <-- Importar arriba
+
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+
+       @Query("SELECT p FROM Product p WHERE p.user.id_user = ?1")
+       List<Product> findByUserId(Long userId);
+    @Query(value = "select p from Product p where p.name = ?1")
+    Optional<Product> findByName(String name);
+
+    @Query(value = "select p from Product p where p.description = ?1")
+    Optional<Product> findByDescription(String description);
+
+    @Query(value = "select p from Product p where p.state = true")
+    Page<Product> findByStateTrue(Pageable pageable);
+
+    @Query(value = "select p from Product p where p.id_product = ?1 and p.state = true")
+    Optional<Product> findByIdAndState(Long id, Boolean state);
+
+    // FILTRADO DINÃMICO
+    @Query("SELECT p FROM Product p WHERE p.state = true " +
+           "AND (:categoryId IS NULL OR p.category.id = :categoryId) " +
+           "AND (:minPrice IS NULL OR p.price >= :minPrice) " +
+           "AND (:maxPrice IS NULL OR p.price <= :maxPrice) " +
+           "AND (:keyword IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<Product> findWithFilters(@Param("categoryId") Long categoryId, 
+                                  @Param("minPrice") Integer minPrice, 
+                                  @Param("maxPrice") Integer maxPrice, 
+                                  @Param("keyword") String keyword, 
+                                  Pageable pageable);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\repository\UserRepository.java =====
+package com.uade.tpo.marketplace.repository;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.uade.tpo.marketplace.entity.User;
+
+// Convertimos la clase en interfaz y heredamos de JpaRepository
+public interface UserRepository extends JpaRepository<User, Long> {
+    
+    Optional<User> findByEmail(String email);
+    Optional<User> findByUsername(String username);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\AuthenticationService.java =====
+package com.uade.tpo.marketplace.service;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationRequest;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationResponse;
+import com.uade.tpo.marketplace.entity.dto.auth.RegisterRequest;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+
+
+public interface AuthenticationService {
+    public AuthenticationResponse register(RegisterRequest request) throws UserDuplicateException;
+    public AuthenticationResponse authenticate(AuthenticationRequest request);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\AuthenticationServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationRequest;
+import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationResponse;
+import com.uade.tpo.marketplace.entity.dto.auth.RegisterRequest;
+import com.uade.tpo.marketplace.controllers.config.JwtService;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+import com.uade.tpo.marketplace.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AuthenticationServiceImpl implements AuthenticationService{
+
+    private final UserRepository repository;
+    private final UserService userService;
+    private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
+
+    public AuthenticationResponse register(RegisterRequest request) throws UserDuplicateException {
+        String requestedRole = (request.getRole() != null && !request.getRole().isBlank()) 
+                ? request.getRole().toUpperCase() 
+                : "BUYER";
+                
+        // Bloqueo de seguridad: si intentan registrarse como ADMIN desde afuera, se fuerza el rol bÃ¡sico.
+        if (requestedRole.equals("ADMIN")) {
+                requestedRole = "BUYER"; 
+        }
+
+        // La contraseÃ±a tiene que tener al menos 8 caracteres
+        if (request.getPassword() == null || request.getPassword().length() < 8) {
+            throw new RuntimeException("La contraseÃ±a debe tener al menos 8 caracteres.");
+        }
+        
+        User user = userService.createUser(
+                request.getUsername(),
+                request.getName(),
+                request.getSurname(),
+                request.getEmail(),
+                request.getPassword(),
+                requestedRole);
+
+        String jwtToken = jwtService.generateToken(user);
+        return AuthenticationResponse.builder()
+                .accessToken(jwtToken)
+                .build();
+    }
+
+    public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        // Autenticamos usando el dato que venga en el JSON (puede ser email o username)
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()));
+
+        // Buscamos al usuario por email o por username
+        User user = repository.findByEmail(request.getEmail())
+                .or(() -> repository.findByUsername(request.getEmail()))
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        String jwtToken = jwtService.generateToken(user);
+        return AuthenticationResponse.builder()
+                .accessToken(jwtToken)
+                .build();
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CartItemService.java =====
+package com.uade.tpo.marketplace.service;
+
+
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.CartItem;
+import com.uade.tpo.marketplace.entity.User;
+import java.util.Optional;
+
+public interface CartItemService {
+    public Cart addItemToCart(Long targetUserId, Long productId, int quantityToAdd, User currentUser);
+    public Optional<CartItem> removeItemFromCart(Long targetUserId, Long productId, User currentUser);
+    public void removeProductEntirely(Long targetUserId, Long productId, User currentUser);
+    public CartItem setItemQuantity(Long targetUserId, Long productId, int exactQuantity, User currentUser);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CartItemServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.CartItem;
+import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.repository.CartItemRepository;
+import com.uade.tpo.marketplace.repository.CartRepository;
+import com.uade.tpo.marketplace.repository.ProductRepository;
+
+@Service
+public class CartItemServiceImpl implements CartItemService {
+    @Autowired private CartItemRepository cartItemRepository;
+    @Autowired private CartRepository cartRepository;
+    @Autowired private ProductRepository productRepository;
+
+    @Transactional
+    public Cart addItemToCart(Long targetUserId, Long productId, int quantityToAdd, User currentUser) {
+        if (!targetUserId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permisos para modificar este carrito");
+        }
+        
+        if (quantityToAdd <= 0) {
+            throw new RuntimeException("La cantidad a agregar debe ser mayor a cero.");
+        }
+
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+        if (!product.isState()) {
+            throw new RuntimeException("El producto ya no estÃ¡ disponible.");
+        }
+        Cart cart = cartRepository.findByUserId(targetUserId)
+            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+
+        CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
+            .orElseGet(() -> {
+                CartItem newItem = new CartItem();
+                newItem.setCart(cart);
+                newItem.setProduct(product);
+                newItem.setQuantity(0);
+                return newItem; // Ya no seteamos unit_price aquÃ­
+            });
+
+        int newQuantity = item.getQuantity() + quantityToAdd;
+        
+        if (newQuantity > product.getStock()) {
+            throw new RuntimeException("No hay suficiente stock de " + product.getName()
+                + " (disponible: " + product.getStock() + ").");
+        }
+
+        item.setQuantity(newQuantity);
+        cartItemRepository.save(item);
+
+        // Ya no actualizamos el total del Cart, solo retornamos el carrito
+        return cart; 
+}
+
+    @Transactional
+    public Optional<CartItem> removeItemFromCart(Long targetUserId, Long productId, User currentUser) {
+        if (!targetUserId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permisos para modificar este carrito");
+        }
+        
+        Cart cart = cartRepository.findByUserId(targetUserId)
+            .orElseThrow(() -> new RuntimeException("Error crÃ­tico: el usuario no tiene carrito asignado"));
+        
+        CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
+            .orElseThrow(() -> new RuntimeException("Error crÃ­tico: el producto no estÃ¡ en el carrito"));
+            
+        item.setQuantity(item.getQuantity() - 1); 
+
+        if (item.getQuantity() <= 0) {
+            cartItemRepository.delete(item); 
+            return Optional.empty(); 
+        } 
+        
+        cartItemRepository.save(item);
+        return Optional.of(item);
+    }
+    
+    @Transactional
+    public void removeProductEntirely(Long targetUserId, Long productId, User currentUser) {
+        if (!targetUserId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permisos para modificar este carrito");
+        }
+        Cart cart = cartRepository.findByUserId(targetUserId)
+            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito asignado"));
+            
+        CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
+            .orElseThrow(() -> new RuntimeException("El producto no estÃ¡ en el carrito"));
+
+        cartItemRepository.delete(item);
+    }
+
+    @Transactional
+    public CartItem setItemQuantity(Long targetUserId, Long productId, int exactQuantity, User currentUser) {
+        if (!targetUserId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permisos para modificar este carrito");
+        }
+        
+        // Si mandan cantidad 0 o menos, lo eliminamos directamente
+        if (exactQuantity <= 0) {
+            removeProductEntirely(targetUserId, productId, currentUser);
+            return null;
+        }
+
+        Cart cart = cartRepository.findByUserId(targetUserId)
+            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+            
+        CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
+            .orElseThrow(() -> new RuntimeException("El producto no estÃ¡ en el carrito"));
+
+        Product product = item.getProduct();
+        if (exactQuantity > product.getStock()) {
+            throw new RuntimeException("No hay suficiente stock (disponible: " + product.getStock() + ").");
+        }
+
+        item.setQuantity(exactQuantity);
+        return cartItemRepository.save(item);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CartService.java =====
+package com.uade.tpo.marketplace.service;
+
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.User;
+
+public interface CartService {
+    public Cart getCartByUserId(Long targetUserId, User currentUser);
+    public void clearCart(Long targetUserId, User currentUser);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CartServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.repository.CartItemRepository;
+import com.uade.tpo.marketplace.repository.CartRepository;
+
+@Service
+public class CartServiceImpl implements CartService {
+    @Autowired private CartRepository cartRepository;
+    @Autowired private CartItemRepository cartItemRepository;
+
+    
+    public Cart getCartByUserId(Long targetUserId, User currentUser) {
+        if (!targetUserId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes acceso a este carrito");
+        }
+        
+        return cartRepository.findByUserId(targetUserId)
+            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+    }
+
+   
+    @Transactional 
+    public void clearCart(Long targetUserId, User currentUser) {
+        // Reutilizamos el mÃ©todo de arriba que ya incluye la validaciÃ³n de seguridad
+        Cart cart = getCartByUserId(targetUserId, currentUser);
+        
+        cartItemRepository.deleteAll(cart.getProductosCarrito());
+        cartRepository.save(cart);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CategoryService.java =====
+
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+
+import com.uade.tpo.marketplace.entity.Category;
+import com.uade.tpo.marketplace.exceptions.CategoryDuplicateException;
+
+public interface CategoryService {
+    public Page<Category> getCategories(PageRequest pageRequest);
+
+    public Optional<Category> getCategoryById(Long categoryId);
+
+    public Category createCategory(String description) throws CategoryDuplicateException;
+
+    public Category updateCategory(Long categoryId, String newDescription) throws CategoryDuplicateException;
+
+    public void deleteCategory(Long categoryId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\CategoryServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import com.uade.tpo.marketplace.entity.Category;
+import com.uade.tpo.marketplace.exceptions.CategoryDuplicateException;
+import com.uade.tpo.marketplace.repository.CategoryRepository;
+
+@Service
+public class CategoryServiceImpl implements CategoryService {
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    public Page<Category> getCategories(PageRequest pageable) {
+        return categoryRepository.findAll(pageable);
+    }
+
+    public Optional<Category> getCategoryById(Long categoryId) {
+        return categoryRepository.findById(categoryId);
+    }
+
+    public Category createCategory(String description) throws CategoryDuplicateException {
+        Optional<Category> categories = categoryRepository.findByDescription(description);
+        if (categories.isEmpty())
+            return categoryRepository.save(new Category(description));
+        throw new CategoryDuplicateException();
+    }
+
+    public Category updateCategory(Long categoryId, String newDescription) throws CategoryDuplicateException {
+        Category category = categoryRepository.findById(categoryId)
+            .orElseThrow(() -> new RuntimeException("CategorÃ­a no encontrada"));
+        
+        // Verificamos si el nuevo nombre ya lo usa otra categorÃ­a
+        Optional<Category> existingCategory = categoryRepository.findByDescription(newDescription);
+        if (existingCategory.isPresent() && !existingCategory.get().getId().equals(categoryId)) {
+            throw new CategoryDuplicateException();
+        }
+
+        category.setDescription(newDescription);
+        return categoryRepository.save(category);
+    }
+
+    public void deleteCategory(Long categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+            .orElseThrow(() -> new RuntimeException("CategorÃ­a no encontrada"));
+        
+        // ValidaciÃ³n crÃ­tica: evitar borrar una categorÃ­a que ya estÃ¡ siendo usada por productos
+        if (category.getProducts() != null && !category.getProducts().isEmpty()) {
+            throw new RuntimeException("No se puede eliminar la categorÃ­a porque tiene productos asociados.");
+        }
+
+        categoryRepository.delete(category);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\ImageService.java =====
+package com.uade.tpo.marketplace.service;
+
+import com.uade.tpo.marketplace.entity.Image;
+import org.springframework.web.multipart.MultipartFile;
+import com.uade.tpo.marketplace.entity.User;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+public interface ImageService {
+    Image addImageToProduct(Long productId, MultipartFile file, User currentUser) throws IOException, SQLException;
+    Image viewById(Long id);
+    void deleteImage(Long id, User currentUser);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\ImageServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.access.AccessDeniedException;
+
+import com.uade.tpo.marketplace.entity.Image;
+import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.repository.ImageRepository;
+import com.uade.tpo.marketplace.repository.ProductRepository;
+import com.uade.tpo.marketplace.entity.User;
+
+import javax.sql.rowset.serial.SerialBlob;
+import java.io.IOException;
+import java.sql.Blob;
+import java.sql.SQLException;
+
+@Service
+public class ImageServiceImpl implements ImageService {
+
+    @Autowired
+    private ImageRepository imageRepository;
+    
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Override
+    public Image addImageToProduct(Long productId, MultipartFile file, User currentUser) throws IOException, SQLException {
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+        // ValidaciÃ³n anti-IDOR: Â¿Es el dueÃ±o del producto o un ADMIN?
+        if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
+            && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permiso para agregar imÃ¡genes a este producto");
+        }
+
+        Blob blob = new SerialBlob(file.getBytes());
+        
+        Image image = new Image();
+        image.setImage(blob);
+        image.setProduct(product); 
+        
+        return imageRepository.save(image);
+    }
+
+    @Override
+    public Image viewById(Long id) {
+        return imageRepository.findById(id).orElseThrow(() -> new RuntimeException("Imagen no encontrada"));
+    }
+
+    @Override
+    public void deleteImage(Long id, User currentUser) {
+        Image image = viewById(id);
+
+        // ValidaciÃ³n anti-IDOR: Navegamos Image -> Product -> User
+        if (!image.getProduct().getUser().getId_user().equals(currentUser.getId_user()) 
+            && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permiso para eliminar esta imagen");
+        }
+
+        imageRepository.delete(image);
+    }
+}
+    
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\OrderItemService.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.List;
+import java.util.Optional;
+import com.uade.tpo.marketplace.entity.OrderItem;
+
+public interface OrderItemService {
+    List<OrderItem> getItemsByOrderId(Long orderId);
+    Optional<OrderItem> getItemById(Long orderItemId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\OrderItemServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.uade.tpo.marketplace.entity.OrderItem;
+import com.uade.tpo.marketplace.repository.OrderItemRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class OrderItemServiceImpl implements OrderItemService {
+
+    @Autowired
+    private OrderItemRepository orderItemRepository;
+
+    @Override
+    public List<OrderItem> getItemsByOrderId(Long orderId) {
+        return orderItemRepository.findByOrderId(orderId);
+    }
+
+    @Override
+    public Optional<OrderItem> getItemById(Long orderItemId) {
+        return orderItemRepository.findById(orderItemId);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\OrderService.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.List;
+import java.util.Optional;
+import com.uade.tpo.marketplace.entity.Order;
+
+public interface OrderService {
+    Order createOrderFromCart(Long userId, String paymentMethod, String deliveryMethod);
+    List<Order> getOrdersByUserId(Long userId);
+    Optional<Order> getOrderById(Long orderId);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\OrderServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+import com.uade.tpo.marketplace.entity.*;
+import com.uade.tpo.marketplace.repository.*;
+
+@Service
+public class OrderServiceImpl implements OrderService {
+
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private OrderItemRepository orderItemRepository;
+    @Autowired private CartRepository cartRepository;
+    @Autowired private CartItemRepository cartItemRepository;
+    @Autowired private ProductRepository productRepository;
+    @Autowired private UserRepository userRepository;
+
+    @Override
+    @Transactional
+    public Order createOrderFromCart(Long userId, String paymentMethod, String deliveryMethod) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            
+        Cart cart = cartRepository.findByUserId(userId)
+            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito activo"));
+
+        if (cart.getProductosCarrito() == null || cart.getProductosCarrito().isEmpty()) {
+            throw new RuntimeException("No se puede comprar con el carrito vacÃ­o");
+        }
+
+        // 1. Filtramos solo los Ã­tems cuyos productos siguen activos (state == true)
+        List<CartItem> validItems = cart.getProductosCarrito().stream()
+            .filter(ci -> ci.getProduct() != null && ci.getProduct().isState())
+            .toList();
+
+        // 2. Si todos los productos del carrito fueron eliminados, vaciamos el carrito y frenamos la orden
+        if (validItems.isEmpty()) {
+            cartItemRepository.deleteAll(cart.getProductosCarrito());
+            throw new RuntimeException("Los productos de tu carrito ya no estÃ¡n disponibles.");
+        }
+
+        // 3. Validamos el stock antes de crear la orden
+        for (CartItem cartItem : validItems) {
+            Product product = cartItem.getProduct();
+            if (product.getStock() < cartItem.getQuantity()) {
+                throw new RuntimeException("Sin stock suficiente para el producto: " + product.getName());
+            }
+        }
+
+        // 4. ReciÃ©n acÃ¡ creamos la orden porque sabemos que hay al menos 1 producto vÃ¡lido
+        Order order = new Order();
+        order.setUser(user);
+        order.setPayment_method(paymentMethod);
+        order.setDelivery_method(deliveryMethod);
+        order.setDate(LocalDate.now());
+        order = orderRepository.save(order);
+
+        int totalDeLaOrden = 0;
+
+        for (CartItem cartItem : validItems) {
+            Product product = cartItem.getProduct();
+
+            product.setStock(product.getStock() - cartItem.getQuantity());
+            productRepository.save(product);
+
+            int descuento = (product.getPrice() * product.getDiscount_percentage()) / 100;
+            int precioCongelado = product.getPrice() - descuento;
+
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrder(order);
+            orderItem.setProduct(product);
+            orderItem.setQuantity(cartItem.getQuantity());
+            orderItem.setUnit_price(precioCongelado);
+            orderItemRepository.save(orderItem);
+            
+            totalDeLaOrden += (precioCongelado * cartItem.getQuantity());
+        }
+
+        order.setTotal(totalDeLaOrden);
+        orderRepository.save(order);
+
+        // Limpiamos todos los Ã­tems del carrito (vÃ¡lidos e inactivos)
+        cartItemRepository.deleteAll(cart.getProductosCarrito());
+
+        return order;
+    }
+    @Override
+    public List<Order> getOrdersByUserId(Long userId) {
+        return orderRepository.findByUserId(userId);
+    }
+
+    @Override
+    public Optional<Order> getOrderById(Long orderId) {
+        return orderRepository.findById(orderId);
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\ProductService.java =====
+
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.entity.dto.ProductPatchRequest;
+import com.uade.tpo.marketplace.exceptions.ProductDuplicateException;
+
+import java.util.List;
+
+
+public interface ProductService {
+    public Page<Product> getProducts(Long categoryId, Integer minPrice, Integer maxPrice, String keyword, PageRequest pageable);
+    public Optional<Product> getProductById(Long productId);
+
+    public Product createProduct(String nombre, String descripcion, int precio, int stock, int porcentaje_descuento, Long id_category, Long id_user) throws ProductDuplicateException;
+
+    public Product patchProduct(Long id, ProductPatchRequest request, User currentUser);
+
+    public void disableProduct(Long productId, User currentUser);
+
+    public List<Product> getSellerProducts(User currentUser);
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\ProductServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.ProductPatchRequest;
+import com.uade.tpo.marketplace.entity.Category;
+import com.uade.tpo.marketplace.repository.CategoryRepository;
+import com.uade.tpo.marketplace.repository.UserRepository;
+
+import com.uade.tpo.marketplace.exceptions.ProductDuplicateException;
+import com.uade.tpo.marketplace.repository.ProductRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.annotation.Transactional;
+
+
+@Service
+public class ProductServiceImpl implements ProductService {
+
+    @Autowired
+    private com.uade.tpo.marketplace.repository.CartItemRepository cartItemRepository;
+
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Override
+    public Page<Product> getProducts(Long categoryId, Integer minPrice, Integer maxPrice, String keyword, PageRequest pageable) {
+        return productRepository.findWithFilters(categoryId, minPrice, maxPrice, keyword, pageable);
+    }
+
+    public Optional<Product> getProductById(Long productId) {
+        return productRepository.findByIdAndState(productId, true);
+    }
+
+    public Product createProduct(String name, String description, int price, int stock, int discount_percentage, Long id_category, Long id_user) throws ProductDuplicateException {
+        Optional<Product> productos = productRepository.findByName(name);
+        if (productos.isEmpty()){
+            Category category = categoryRepository.findById(id_category).orElseThrow(() -> new RuntimeException("CategorÃ­a no encontrada"));
+                
+            User user = userRepository.findById(id_user).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            
+            Product product = new Product(name, description, price, stock, discount_percentage);
+            
+            product.setCategory(category);
+            product.setUser(user);
+            
+            return productRepository.save(product);
+        }
+        throw new ProductDuplicateException();
+    }
+
+    public Product patchProduct(Long id, ProductPatchRequest request, User currentUser) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+        // Verificamos que el usuario logueado sea el dueÃ±o del producto (o un ADMIN)
+        if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
+            && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permiso para modificar este producto");
+        }
+
+        if (request.getName() != null) {
+            product.setName(request.getName());
+        }
+        if (request.getDescription() != null) {
+            product.setDescription(request.getDescription());
+        }
+        if (request.getPrice() != null) {
+            product.setPrice(request.getPrice());
+        }
+        if (request.getStock() != null) {
+            product.setStock(request.getStock());
+        }
+        if (request.getDiscount_percentage() != null) {
+            product.setDiscount_percentage(request.getDiscount_percentage());
+        }
+
+        if (request.getState() != null) {
+            product.setState(request.getState());
+        }
+        return productRepository.save(product);
+    }
+
+    @Transactional
+    public void disableProduct(Long productId, User currentUser) {
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+        if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
+            && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permiso para deshabilitar este producto");
+        }
+
+        // Eliminamos el producto de cualquier carrito activo para que no queden Ã­tems fantasma
+        if (product.getCartItems() != null && !product.getCartItems().isEmpty()) {
+            cartItemRepository.deleteAll(product.getCartItems());
+        }
+
+        product.setState(false);
+        productRepository.save(product);
+    }
+
+
+    @Override
+    public java.util.List<Product> getSellerProducts(User currentUser) {
+        if (currentUser.getRole().name().equals("ADMIN")) {
+            return productRepository.findAll();
+        }
+        return productRepository.findByUserId(currentUser.getId_user());
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\UserService.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.UserPatchRequest;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+
+public interface UserService {
+    public Page<User> getUsers(PageRequest pageRequest);
+    public Optional<User> getUserById(Long userId);
+    public Optional<User> getUserByEmail(String email);
+    public User createUser(String username, String name, String surname, String email, String password, String role) throws UserDuplicateException;
+    public User patchUser(Long userId, UserPatchRequest request, User currentUser) throws UserDuplicateException;
+    public void seedAdminIfNotExists(String email, String password) throws UserDuplicateException;
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\service\UserServiceImpl.java =====
+package com.uade.tpo.marketplace.service;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
+
+import com.uade.tpo.marketplace.entity.Cart;
+import com.uade.tpo.marketplace.entity.Role;
+import com.uade.tpo.marketplace.entity.User;
+import com.uade.tpo.marketplace.entity.dto.UserPatchRequest;
+import com.uade.tpo.marketplace.exceptions.InvalidRoleException;
+import com.uade.tpo.marketplace.exceptions.UserDuplicateException;
+import com.uade.tpo.marketplace.repository.CartRepository;
+import com.uade.tpo.marketplace.repository.UserRepository;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public Page<User> getUsers(PageRequest pageable) {
+        return userRepository.findAll(pageable);
+    }
+    
+    @Override 
+    public Optional<User> getUserById(Long userId) {
+        return userRepository.findById(userId);
+    }
+
+    @Override
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    @Override 
+    public User createUser(String username, String name, String surname, String email, String password, String role) throws UserDuplicateException {
+        
+       // Verificamos que no exista ni el username ni el email en la base de datos
+       if (userRepository.findByUsername(username).isPresent() || userRepository.findByEmail(email).isPresent()) {
+            throw new UserDuplicateException();
+       }
+            
+        // Convertimos el string a Enum de forma segura (pasando a mayÃºsculas)
+        Role userRole = parseRole(role);
+        
+        // La contraseÃ±a se guarda siempre encriptada con BCrypt
+        User user = new User(username, name, surname, email, passwordEncoder.encode(password), userRole);
+        User savedUser = userRepository.save(user);
+
+        Cart cart = new Cart();
+        cart.setUser(savedUser);
+        cart.setState(true);
+        cartRepository.save(cart);
+        
+        return savedUser;
+    }
+
+    @Override
+    public User patchUser(Long userId, UserPatchRequest request, User currentUser) throws UserDuplicateException {
+        
+        // ValidaciÃ³n de propiedad y rol general
+        if (!userId.equals(currentUser.getId_user()) && !currentUser.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("No tienes permisos para modificar este perfil");
+        }
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        if (request.getUsername() != null) {
+            Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
+            if (existingUser.isPresent() && !existingUser.get().getId_user().equals(userId)) {
+                throw new UserDuplicateException();
+            }
+            user.setUsername(request.getUsername());
+        }
+        
+        if (request.getEmail() != null) {
+            Optional<User> existingEmail = userRepository.findByEmail(request.getEmail());
+            if (existingEmail.isPresent() && !existingEmail.get().getId_user().equals(userId)) {
+                throw new UserDuplicateException();
+            }
+            user.setEmail(request.getEmail());
+        }
+
+        if (request.getName() != null) user.setName(request.getName());
+        if (request.getSurname() != null) user.setSurname(request.getSurname());
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            if (request.getCurrentPassword() == null || request.getCurrentPassword().isBlank()) {
+                throw new RuntimeException("Debes ingresar tu contraseÃ±a actual para cambiarla.");
+            }
+            // Comparamos el texto plano que llega del front contra el hash guardado en la BD
+            if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+                throw new RuntimeException("La contraseÃ±a actual es incorrecta.");
+            }
+            if (request.getPassword().length() < 8) {
+                throw new RuntimeException("La nueva contraseÃ±a debe tener al menos 8 caracteres.");
+            }
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+        // NUEVA VALIDACIÃ“N DE SEGURIDAD: Solo un ADMIN puede cambiar roles
+        if (request.getRole() != null) {
+            if (!currentUser.getRole().name().equals("ADMIN")) {
+                throw new AccessDeniedException("No tienes permisos para cambiar el rol de la cuenta");
+            }
+            user.setRole(parseRole(request.getRole()));
+        }
+        
+        return userRepository.save(user);
+    }
+
+    @Override
+    public void seedAdminIfNotExists(String email, String password) throws UserDuplicateException {
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
+            return; // no configuraron las variables, no hacemos nada
+        }
+        if (userRepository.findByEmail(email).isPresent()) {
+            return; // ya existe, no lo recreamos
+        }
+        createUser("admin", "Admin", "Admin", email, password, "ADMIN");
+    }
+    
+    private Role parseRole(String role) {
+        if (role == null || role.isBlank()) {
+            throw new InvalidRoleException();
+        }
+        try {
+            return Role.valueOf(role.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidRoleException();
+        }
+    }
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\java\com\uade\tpo\marketplace\MarketplaceApplication.java =====
+package com.uade.tpo.marketplace;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class MarketplaceApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(MarketplaceApplication.class, args);
+	}
+
+}
+===== C:\Users\franc\Documents\APIS\AplicacionesInteractivas---TPO\src\main\resources\application.properties =====
+spring.application.name=marketplace
+spring.datasource.url=jdbc:mysql://localhost:3306/marketplace
+spring.datasource.driverClassName=com.mysql.cj.jdbc.Driver
+spring.datasource.username=root
+spring.datasource.password=fran
+spring.jpa.hibernate.ddl-auto=update
+
+# Clave y expiracion del JWT (podes sobreescribirlas con variables de entorno JWT_SECRET / JWT_EXPIRATION).
+# La clave por defecto es solo para desarrollo local: en un entorno real definila SIEMPRE por variable de entorno.
+application.security.jwt.secretKey=${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B59}
+application.security.jwt.expiration=${JWT_EXPIRATION:86400000}
+
+application.security.admin.email=admin@prueba.com
+application.security.admin.password=contrasena
+
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=30MB
+
+spring.web.error.include-message=always

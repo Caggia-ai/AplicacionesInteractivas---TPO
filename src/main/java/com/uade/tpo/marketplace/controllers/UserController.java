@@ -37,6 +37,11 @@ public class UserController {
     @Autowired
     private JwtService jwtService;
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMyProfile(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(UserResponse.fromEntity(currentUser));
+    }
+
     @GetMapping
     public ResponseEntity<Page<UserResponse>> getUsers(
             @RequestParam(required = false) Integer page,

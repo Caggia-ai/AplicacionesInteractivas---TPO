@@ -40,17 +40,33 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                                 .requestMatchers("/api/v1/auth/**").permitAll()
                                                 .requestMatchers("/error/**").permitAll()
-                                                .requestMatchers(HttpMethod.GET, "/products/**").permitAll() // Para ver productos sin login
-                                                .requestMatchers("/images/view/**").permitAll() // Para ver imágenes sin login
-                                                .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
-                                                .requestMatchers(HttpMethod.POST, "/categories/**").hasAuthority(Role.ADMIN.name())
-                                                .requestMatchers(HttpMethod.PATCH, "/categories/**").hasAuthority(Role.ADMIN.name())
-                                                .requestMatchers(HttpMethod.DELETE, "/categories/**").hasAuthority(Role.ADMIN.name())   
-                                                                                             // Vendedores y admins pueden gestionar productos
+
+                                                // Productos (la ruta /seller va ANTES que /products/**)
+                                                .requestMatchers(HttpMethod.GET, "/products/seller").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/products").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
                                                 .requestMatchers(HttpMethod.PATCH, "/products/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
                                                 .requestMatchers(HttpMethod.PUT, "/products/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
-                                                // Cualquier otra petición requiere estar logueado (incluye carritos y compras)
+
+                                                // Imágenes
+                                                .requestMatchers(HttpMethod.GET, "/images/view/**").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/images", "/images/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.DELETE, "/images", "/images/**").hasAnyAuthority(Role.SELLER.name(), Role.ADMIN.name())
+
+                                                // Categorías
+                                                .requestMatchers(HttpMethod.GET, "/categories", "/categories/**").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/categories/**").hasAuthority(Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.PATCH, "/categories/**").hasAuthority(Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.DELETE, "/categories/**").hasAuthority(Role.ADMIN.name())
+
+                                                // Usuarios (/me va ANTES que /users/**)
+                                                .requestMatchers(HttpMethod.GET, "/users/me").authenticated()
+                                                .requestMatchers(HttpMethod.GET, "/users", "/users/**").hasAuthority(Role.ADMIN.name())
+                                                .requestMatchers(HttpMethod.PATCH, "/users/**").authenticated()
+
+                                                // Carrito y órdenes
+                                                .requestMatchers("/carts/**", "/cartItems/**", "/orders/**", "/orderItems/**").authenticated()
+
                                                 .anyRequest().authenticated()
                                         )
                                 .exceptionHandling(ex -> ex
