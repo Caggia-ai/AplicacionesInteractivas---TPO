@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,16 +30,16 @@ public class CartItemServiceImpl implements CartItemService {
         }
         
         if (quantityToAdd <= 0) {
-            throw new RuntimeException("La cantidad a agregar debe ser mayor a cero.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cantidad a agregar debe ser mayor a cero.");
         }
 
         Product product = productRepository.findById(productId)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
         if (!product.isState()) {
-            throw new RuntimeException("El producto ya no está disponible.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El producto ya no está disponible.");
         }
         Cart cart = cartRepository.findByUserId(targetUserId)
-            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no tiene carrito"));
 
         CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
             .orElseGet(() -> {
@@ -51,7 +53,7 @@ public class CartItemServiceImpl implements CartItemService {
         int newQuantity = item.getQuantity() + quantityToAdd;
         
         if (newQuantity > product.getStock()) {
-            throw new RuntimeException("No hay suficiente stock de " + product.getName()
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No hay suficiente stock de " + product.getName()
                 + " (disponible: " + product.getStock() + ").");
         }
 
@@ -91,10 +93,10 @@ public class CartItemServiceImpl implements CartItemService {
             throw new AccessDeniedException("No tienes permisos para modificar este carrito");
         }
         Cart cart = cartRepository.findByUserId(targetUserId)
-            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito asignado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no tiene carrito asignado"));
             
         CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
-            .orElseThrow(() -> new RuntimeException("El producto no está en el carrito"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El producto no está en el carrito"));
 
         cartItemRepository.delete(item);
     }
@@ -112,14 +114,14 @@ public class CartItemServiceImpl implements CartItemService {
         }
 
         Cart cart = cartRepository.findByUserId(targetUserId)
-            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no tiene carrito"));
             
         CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId_cart(), productId)
-            .orElseThrow(() -> new RuntimeException("El producto no está en el carrito"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El producto no está en el carrito"));
 
         Product product = item.getProduct();
         if (exactQuantity > product.getStock()) {
-            throw new RuntimeException("No hay suficiente stock (disponible: " + product.getStock() + ").");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No hay suficiente stock (disponible: " + product.getStock() + ").");
         }
 
         item.setQuantity(exactQuantity);
