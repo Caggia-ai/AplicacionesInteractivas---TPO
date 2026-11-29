@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.AuthenticationException;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
 import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationRequest;
 import com.uade.tpo.marketplace.entity.dto.auth.AuthenticationResponse;
 import com.uade.tpo.marketplace.entity.dto.auth.RegisterRequest;
@@ -33,7 +36,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
-        return ResponseEntity.ok(authenticationService.authenticate(request));
+    public ResponseEntity<?> login(@RequestBody AuthenticationRequest request) {
+        try {
+            return ResponseEntity.ok(authenticationService.authenticate(request));
+        } catch (AuthenticationException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Email, usuario o contraseña incorrectos."));
+        }
     }
 }

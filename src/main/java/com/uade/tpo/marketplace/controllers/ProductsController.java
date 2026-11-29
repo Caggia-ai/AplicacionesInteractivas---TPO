@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.uade.tpo.marketplace.entity.User;
 import com.uade.tpo.marketplace.entity.Product;
+import com.uade.tpo.marketplace.entity.dto.MessageResponse;
 import com.uade.tpo.marketplace.entity.dto.ProductPatchRequest;
 import com.uade.tpo.marketplace.entity.dto.ProductRequest;
 import com.uade.tpo.marketplace.entity.dto.ProductResponse;
@@ -19,6 +20,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -56,12 +58,15 @@ public class ProductsController {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<ProductResponse> getProductById(@PathVariable Long productId) {
+    public ResponseEntity<?> getProductById(@PathVariable Long productId) {
         Optional<Product> result = productService.getProductById(productId);
-        
-        // Si está presente, lo mapeamos. Si no, devolvemos 404 Not Found 
-        return result.map(product -> ResponseEntity.ok(ProductResponse.fromEntity(product)))
-                     .orElseGet(() -> ResponseEntity.notFound().build());
+
+        if (result.isPresent()) {
+            return ResponseEntity.ok(ProductResponse.fromEntity(result.get()));
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new MessageResponse("No encontramos la figura que buscás."));
     }
 
     @PostMapping
