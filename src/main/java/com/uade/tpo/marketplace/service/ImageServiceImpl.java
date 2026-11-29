@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,7 +30,7 @@ public class ImageServiceImpl implements ImageService {
     @Override
     public Image addImageToProduct(Long productId, MultipartFile file, User currentUser) throws IOException, SQLException {
         Product product = productRepository.findById(productId)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
         // Validación anti-IDOR: ¿Es el dueño del producto o un ADMIN?
         if (!product.getUser().getId_user().equals(currentUser.getId_user()) 
@@ -47,7 +49,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public Image viewById(Long id) {
-        return imageRepository.findById(id).orElseThrow(() -> new RuntimeException("Imagen no encontrada"));
+        return imageRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Imagen no encontrada"));
     }
 
     @Override
@@ -63,4 +65,3 @@ public class ImageServiceImpl implements ImageService {
         imageRepository.delete(image);
     }
 }
-    
