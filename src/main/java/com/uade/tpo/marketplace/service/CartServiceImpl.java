@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class CartServiceImpl implements CartService {
         }
         
         return cartRepository.findByUserId(targetUserId)
-            .orElseThrow(() -> new RuntimeException("El usuario no tiene carrito"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no tiene carrito"));
     }
 
    
