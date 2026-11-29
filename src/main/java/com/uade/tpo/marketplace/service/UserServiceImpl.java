@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,7 +78,7 @@ public class UserServiceImpl implements UserService {
             throw new AccessDeniedException("No tienes permisos para modificar este perfil");
         }
 
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         if (request.getUsername() != null) {
             Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
@@ -98,14 +100,14 @@ public class UserServiceImpl implements UserService {
         if (request.getSurname() != null) user.setSurname(request.getSurname());
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             if (request.getCurrentPassword() == null || request.getCurrentPassword().isBlank()) {
-                throw new RuntimeException("Debes ingresar tu contraseña actual para cambiarla.");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debes ingresar tu contraseña actual para cambiarla.");
             }
             // Comparamos el texto plano que llega del front contra el hash guardado en la BD
             if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-                throw new RuntimeException("La contraseña actual es incorrecta.");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual es incorrecta.");
             }
             if (request.getPassword().length() < 8) {
-                throw new RuntimeException("La nueva contraseña debe tener al menos 8 caracteres.");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La nueva contraseña debe tener al menos 8 caracteres.");
             }
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
