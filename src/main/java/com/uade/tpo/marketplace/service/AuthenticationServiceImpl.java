@@ -1,5 +1,7 @@
 package com.uade.tpo.marketplace.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -35,7 +37,7 @@ public class AuthenticationServiceImpl implements AuthenticationService{
 
         // La contraseña tiene que tener al menos 8 caracteres
         if (request.getPassword() == null || request.getPassword().length() < 8) {
-            throw new RuntimeException("La contraseña debe tener al menos 8 caracteres.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña debe tener al menos 8 caracteres.");
         }
         
         User user = userService.createUser(
@@ -62,7 +64,7 @@ public class AuthenticationServiceImpl implements AuthenticationService{
         // Buscamos al usuario por email o por username
         User user = repository.findByEmail(request.getEmail())
                 .or(() -> repository.findByUsername(request.getEmail()))
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         String jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
